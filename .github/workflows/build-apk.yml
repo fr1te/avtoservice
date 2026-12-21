@@ -40,11 +40,9 @@ jobs:
           rm -rf $B_SDK
           mkdir -p $B_SDK
           cp -r $SYS_SDK/* $B_SDK/
-          # Buildozer ищет sdkmanager в tools/bin — делаем совместимый путь
           if [ ! -e $B_SDK/tools ]; then
             ln -s $B_SDK/cmdline-tools/latest $B_SDK/tools
           fi
-          # Проверяем, что build-tools на месте
           ls -la $B_SDK/build-tools/33.0.2/aidl
           echo "$B_SDK/build-tools/33.0.2" >> $GITHUB_PATH
 
@@ -53,8 +51,13 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
+      - name: Clean Buildozer cache
+        run: |
+          rm -rf .buildozer
+          rm -rf ~/.buildozer/android/platform/build-*
+
       - name: Build APK
-        run: buildozer -v android debug
+        run: buildozer -v android debug --no-cache
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

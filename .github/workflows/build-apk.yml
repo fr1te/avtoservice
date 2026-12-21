@@ -30,18 +30,22 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-33 build-tools;33.0.2'
+
+      - name: Copy SDK into Buildozer folder
+        run: |
+          B_SDK=$HOME/.buildozer/android/platform/android-sdk
+          SYS_SDK=/usr/local/lib/android/sdk
+          rm -rf $B_SDK
+          mkdir -p $B_SDK
+          cp -r $SYS_SDK/* $B_SDK/
+          echo "$B_SDK/build-tools/33.0.2" >> $GITHUB_PATH
 
       - name: Install Buildozer
         run: |
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
-
-      - name: Install SDK into Buildozer folder
-        run: |
-          B_SDK=$HOME/.buildozer/android/platform/android-sdk
-          mkdir -p $B_SDK
-          yes | sdkmanager --sdk_root=$B_SDK --licenses || true
-          sdkmanager --sdk_root=$B_SDK "platform-tools" "platforms;android-33" "build-tools;33.0.2"
 
       - name: Build APK
         run: buildozer -v android debug

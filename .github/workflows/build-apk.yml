@@ -1,5 +1,5 @@
 name: Build Kivy APK
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 
 jobs:
   build:
@@ -29,6 +29,23 @@ jobs:
 
       - name: Clean Buildozer SDK cache
         run: rm -rf ~/.buildozer/android/platform/android-sdk
+
+      - name: Install build-tools manually
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK
+          if [ ! -f "$SDK/tools/bin/sdkmanager" ]; then
+            mkdir -p $SDK/cmdline-tools
+            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d $SDK/cmdline-tools
+            mv $SDK/cmdline-tools/cmdline-tools $SDK/cmdline-tools/latest
+            mkdir -p $SDK/tools
+            ln -s $SDK/cmdline-tools/latest/bin $SDK/tools/bin
+          fi
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses || true
+          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          echo "$SDK/build-tools/33.0.2" >> $GITHUB_PATH
+          echo "$SDK/platform-tools" >> $GITHUB_PATH
 
       - name: Build APK
         run: buildozer -v android debug

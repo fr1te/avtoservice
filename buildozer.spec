@@ -15,6 +15,8 @@ android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 android.build_tools_version = 33.0.2
 android.skip_update = True
+android.accept_sdk_license = True
+
 [buildozer]
 log_level = 2
 warn_on_root = 1

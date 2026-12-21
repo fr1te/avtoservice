@@ -33,13 +33,19 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-33 build-tools;33.0.2'
 
-      - name: Copy SDK into Buildozer folder
+      - name: Prepare Buildozer SDK folder
         run: |
           B_SDK=$HOME/.buildozer/android/platform/android-sdk
           SYS_SDK=/usr/local/lib/android/sdk
           rm -rf $B_SDK
           mkdir -p $B_SDK
           cp -r $SYS_SDK/* $B_SDK/
+          # Buildozer ищет sdkmanager в tools/bin — делаем совместимый путь
+          if [ ! -e $B_SDK/tools ]; then
+            ln -s $B_SDK/cmdline-tools/latest $B_SDK/tools
+          fi
+          # Проверяем, что build-tools на месте
+          ls -la $B_SDK/build-tools/33.0.2/aidl
           echo "$B_SDK/build-tools/33.0.2" >> $GITHUB_PATH
 
       - name: Install Buildozer

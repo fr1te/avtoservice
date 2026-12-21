@@ -5,7 +5,7 @@ package.domain = com.example
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
-requirements = python3,kivy,pymysql,requests
+requirements = python3==3.11.7,kivy==2.3.1,pymysql,requests
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET,ACCESS_NETWORK_STATE
